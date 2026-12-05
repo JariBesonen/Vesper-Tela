@@ -1,4 +1,18 @@
 const cartModel = require("../models/cartModel");
+const productModel = require("../models/productModel");
+
+const parseProductId = (value) => {
+  if (typeof value === "number") {
+    return Number.isInteger(value) && value > 0 ? value : null;
+  }
+
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+
+  const numericId = Number(trimmed);
+  return Number.isInteger(numericId) && numericId > 0 ? numericId : null;
+};
 
 exports.getCart = async (req, res) => {
   const userId = req.session.userId;
@@ -22,12 +36,18 @@ exports.addCart = async (req, res) => {
   }
 
   const { productId, quantity, size } = req.body;
-  if (!productId) {
-    return res.status(400).json({ error: "Product ID required" });
+  const numericProductId = parseProductId(productId);
+  if (!numericProductId) {
+    return res.status(400).json({ error: "Invalid product ID" });
   }
 
   try {
-    const result = await cartModel.addToCart(userId, productId, quantity, size);
+    const product = await productModel.findById(numericProductId);
+    if (!product) {
+      return res.status(404).json({ error: "Product not found" });
+    }
+
+    const result = await cartModel.addToCart(userId, numericProductId, quantity, size);
     res.json({
       message: "Product added to cart",
       quantity: result.quantity,
@@ -47,12 +67,18 @@ exports.removeCart = async (req, res) => {
 
   const { productId } = req.params;
   const { size } = req.query;
-  if (!productId) {
-    return res.status(400).json({ error: "Product ID required" });
+  const numericProductId = parseProductId(productId);
+  if (!numericProductId) {
+    return res.status(400).json({ error: "Invalid product ID" });
   }
 
   try {
-    const removed = await cartModel.removeFromCart(userId, productId, size);
+    const product = await productModel.findById(numericProductId);
+    if (!product) {
+      return res.status(404).json({ error: "Product not found" });
+    }
+
+    const removed = await cartModel.removeFromCart(userId, numericProductId, size);
     if (removed) {
       res.json({ message: "Product removed from cart" });
     } else {
@@ -72,9 +98,10 @@ exports.updateCart = async (req, res) => {
 
   const { productId } = req.params;
   const { quantity, size } = req.body;
+  const numericProductId = parseProductId(productId);
 
-  if (!productId) {
-    return res.status(400).json({ error: "Product ID required" });
+  if (!numericProductId) {
+    return res.status(400).json({ error: "Invalid product ID" });
   }
 
   const numericQuantity = Number(quantity);
@@ -83,9 +110,14 @@ exports.updateCart = async (req, res) => {
   }
 
   try {
+    const product = await productModel.findById(numericProductId);
+    if (!product) {
+      return res.status(404).json({ error: "Product not found" });
+    }
+
     const updated = await cartModel.updateCartQuantity(
       userId,
-      productId,
+      numericProductId,
       numericQuantity,
       size,
     );

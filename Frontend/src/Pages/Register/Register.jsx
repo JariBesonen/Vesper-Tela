@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BsEye, BsEyeSlash } from "react-icons/bs";
+import { mergeGuestCartIntoServerCart } from "../../utils/guestCart.js";
 import "./Register.css";
 
 function Register() {
@@ -66,7 +67,23 @@ function Register() {
           return;
         }
 
-        showToast("Account created. You are now logged in.", "success");
+        const { mergedCount, failedCount } =
+          await mergeGuestCartIntoServerCart();
+
+        if (mergedCount > 0 && failedCount === 0) {
+          showToast(
+            `Account created. ${mergedCount} guest item(s) were moved to your cart.`,
+            "success",
+          );
+        } else if (mergedCount > 0 && failedCount > 0) {
+          showToast(
+            `Account created. ${mergedCount} guest item(s) were moved to your cart. ${failedCount} item(s) could not be moved and remain local.`,
+            "success",
+          );
+        } else {
+          showToast("Account created. You are now logged in.", "success");
+        }
+
         setTimeout(() => {
           window.location.href = "/";
         }, 1000);
