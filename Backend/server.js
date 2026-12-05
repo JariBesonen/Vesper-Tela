@@ -1,6 +1,24 @@
 // Backend/server.js
 
 require("dotenv").config();
+
+const insecureSessionSecrets = new Set([
+  "changeme",
+  "yoursessionkey",
+  "secret",
+]);
+const sessionSecret = String(process.env.SESSION_SECRET || "").trim();
+
+if (
+  sessionSecret.length < 32 ||
+  insecureSessionSecrets.has(sessionSecret.toLowerCase())
+) {
+  console.error(
+    "SERVER STARTUP FAILED: SESSION_SECRET must be at least 32 characters and must not use a known placeholder value.",
+  );
+  process.exit(1);
+}
+
 const express = require("express");
 const app = express();
 const helmet = require("helmet");
