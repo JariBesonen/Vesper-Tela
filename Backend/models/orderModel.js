@@ -15,6 +15,11 @@ exports.createOrderFromCart = async (userId) => {
   try {
     await client.query("BEGIN");
 
+    await client.query(
+      "SELECT id FROM users WHERE id = $1 FOR UPDATE",
+      [userId],
+    );
+
     const cartResult = await client.query(
       `
       SELECT p.id, p.name, p.price, c.quantity, c.size
