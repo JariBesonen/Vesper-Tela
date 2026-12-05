@@ -1,4 +1,3 @@
-const db = require("../config/db");
 const productModel = require("../models/productModel");
 
 const normalizeGender = (value) => {
@@ -43,27 +42,5 @@ exports.getProductById = async (req, res) => {
   } catch (err) {
     console.error("PRODUCT BY ID ERROR:", err);
     return res.status(500).json({ error: "Failed to load product" });
-  }
-};
-
-exports.createProduct = async (req, res) => {
-  try {
-    const { name, price, gender, category, image } = req.body;
-
-    if (!name || price === undefined || !gender) {
-      return res
-        .status(400)
-        .json({ error: "Name, price, and gender are required" });
-    }
-
-    const result = await db.query(
-      "INSERT INTO products (name, price, gender, category, image) VALUES ($1, $2, $3, $4, $5) RETURNING *",
-      [name, price, gender, category || null, image || null],
-    );
-
-    return res.status(201).json(result.rows[0]);
-  } catch (error) {
-    console.error("Error creating product:", error);
-    return res.status(500).json({ error: "Internal server error" });
   }
 };
