@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { BsEye, BsEyeSlash } from "react-icons/bs";
 import { mergeGuestCartIntoServerCart } from "../../utils/guestCart.js";
 import "./Login.css";
 
 function Login() {
+  const location = useLocation();
+  const returnTo =
+    location.state?.returnTo === "/checkout" ? "/checkout" : "/";
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -62,7 +65,7 @@ function Login() {
         }
 
         setTimeout(() => {
-          window.location.href = "/";
+          window.location.href = returnTo;
         }, 1000);
       } catch (err) {
         console.error("Login error:", err);

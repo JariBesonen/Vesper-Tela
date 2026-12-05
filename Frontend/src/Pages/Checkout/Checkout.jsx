@@ -2,7 +2,6 @@ import { useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Checkout.css";
 import { AuthContext } from "../../contexts/AuthContextValue";
-import { clearGuestCart, getGuestCartItems } from "../../utils/guestCart.js";
 
 function Checkout() {
   const navigate = useNavigate();
@@ -12,6 +11,7 @@ function Checkout() {
   const [error, setError] = useState(null);
   const [processing, setProcessing] = useState(false);
   const [toast, setToast] = useState(null);
+  const [orderConfirmation, setOrderConfirmation] = useState(null);
 
   const showToast = (message, type = "info") => {
     setToast({ message, type });
@@ -45,35 +45,41 @@ function Checkout() {
       return;
     }
 
-    setCartItems(getGuestCartItems());
-    setLoading(false);
-  }, [authLoading, isLoggedIn]);
+    navigate("/login", {
+      state: { returnTo: "/checkout" },
+      replace: true,
+    });
+  }, [authLoading, isLoggedIn, navigate]);
 
   const handlePayment = async () => {
     setProcessing(true);
     setError(null);
 
     try {
-      if (isLoggedIn) {
-        const response = await fetch(
-          "http://localhost:3000/api/orders/checkout",
-          {
-            method: "POST",
-            credentials: "include",
-          },
-        );
-        if (!response.ok) {
-          const data = await response.json().catch(() => ({}));
-          throw new Error(data.error || "Checkout failed");
-        }
-      } else {
-        clearGuestCart();
+      if (!isLoggedIn) {
+        navigate("/login", {
+          state: { returnTo: "/checkout" },
+          replace: true,
+        });
+        return;
       }
 
-      showToast("Thank you for your purchase!", "success");
-      setTimeout(() => {
-        navigate("/");
-      }, 1000);
+      const response = await fetch(
+        "http://localhost:3000/api/orders/checkout",
+        {
+          method: "POST",
+          credentials: "include",
+        },
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || "Checkout failed");
+      }
+
+      setOrderConfirmation(data.order);
+      setCartItems([]);
+      setProcessing(false);
+      showToast("Simulated order completed", "success");
     } catch (err) {
       setError(err.message || "Payment failed. Please try again.");
       setProcessing(false);
@@ -98,6 +104,45 @@ function Checkout() {
 
   if (error) {
     return <div className="checkout-page">Error: {error}</div>;
+  }
+
+  if (orderConfirmation) {
+    return (
+      <div className="checkout-page">
+        <div className="checkout-container">
+          <h2>Simulated Order Complete</h2>
+          <p className="guest-checkout-note">
+            No real payment was processed.
+          </p>
+          <div className="checkout-summary">
+            <div className="summary-row">
+              <span>Order ID:</span>
+              <span>#{orderConfirmation.id}</span>
+            </div>
+            <div className="summary-row total">
+              <span>Total:</span>
+              <span>{formatPrice(orderConfirmation.total)}</span>
+            </div>
+          </div>
+          <div className="checkout-actions">
+            <button
+              className="pay-now-btn"
+              type="button"
+              onClick={() => navigate("/orders")}
+            >
+              View Orders
+            </button>
+            <button
+              className="back-to-cart-btn"
+              type="button"
+              onClick={() => navigate("/")}
+            >
+              Continue Shopping
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (cartItems.length === 0) {
@@ -125,12 +170,9 @@ function Checkout() {
       )}
       <div className="checkout-container">
         <h2>Order Summary</h2>
-        {!isLoggedIn && (
-          <p className="guest-checkout-note">
-            You are checking out as guest. This order will not appear in order
-            history.
-          </p>
-        )}
+        <p className="guest-checkout-note">
+          Checkout is simulated. No real payment will be processed.
+        </p>
 
         <div className="checkout-items">
           {cartItems.map((item) => (
@@ -173,7 +215,7 @@ function Checkout() {
             onClick={handlePayment}
             disabled={processing}
           >
-            {processing ? "Processing..." : "Pay Now"}
+            {processing ? "Processing..." : "Place Simulated Order"}
           </button>
           <button
             className="back-to-cart-btn"
