@@ -111,9 +111,7 @@ function Checkout() {
       <div className="checkout-page">
         <div className="checkout-container">
           <h2>Simulated Order Complete</h2>
-          <p className="guest-checkout-note">
-            No real payment was processed.
-          </p>
+          <p className="guest-checkout-note">No real payment was processed.</p>
           <div className="checkout-summary">
             <div className="summary-row">
               <span>Order ID:</span>
@@ -164,7 +162,11 @@ function Checkout() {
   return (
     <div className="checkout-page">
       {toast && (
-        <div className={`checkout-toast ${toast.type}`} role="status" aria-live="polite">
+        <div
+          className={`checkout-toast ${toast.type}`}
+          role="status"
+          aria-live="polite"
+        >
           {toast.message}
         </div>
       )}

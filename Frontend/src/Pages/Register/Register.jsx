@@ -34,8 +34,8 @@ function Register() {
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    if (formData.password.length < 5) {
-      showToast("Password must be at least 5 characters long", "error");
+    if (formData.password.length < 12) {
+      showToast("Password must be at least 12 characters long", "error");
       return;
     }
 
@@ -125,7 +125,7 @@ function Register() {
             placeholder="Password"
             value={formData.password}
             onChange={handleChange}
-            minLength={5}
+            minLength={12}
             required
           />
           <button
@@ -150,7 +150,7 @@ function Register() {
             placeholder="Confirm Password"
             value={formData.confirmPassword}
             onChange={handleChange}
-            minLength={5}
+            minLength={12}
             required
           />
           <button

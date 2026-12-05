@@ -6,8 +6,7 @@ import "./Login.css";
 
 function Login() {
   const location = useLocation();
-  const returnTo =
-    location.state?.returnTo === "/checkout" ? "/checkout" : "/";
+  const returnTo = location.state?.returnTo === "/checkout" ? "/checkout" : "/";
   const [formData, setFormData] = useState({
     email: "",
     password: "",
